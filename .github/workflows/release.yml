@@ -37,7 +37,7 @@ jobs:
       HAS_SIGNING: ${{ secrets.MACOS_CERTIFICATE != '' }}
       HAS_NOTARY: ${{ secrets.NOTARY_PASSWORD != '' && secrets.MACOS_CERTIFICATE != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate version
         run: |

@@ -24,7 +24,7 @@ jobs:
         # macos-15: older SDK, checks the fallback code paths still compile.
         runner: [macos-26, macos-15]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Toolchain
         run: |
