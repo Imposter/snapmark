@@ -11,6 +11,7 @@ rebuilt from scratch with AppKit, ScreenCaptureKit and Core Animation.
 
 [![CI](https://github.com/Imposter/snapmark/actions/workflows/ci.yml/badge.svg)](https://github.com/Imposter/snapmark/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/Imposter/snapmark?include_prereleases&sort=semver&label=release)](https://github.com/Imposter/snapmark/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-000?logo=apple&logoColor=white)
 ![Swift](https://img.shields.io/badge/Swift-5.9%2B-F05138?logo=swift&logoColor=white)
 ![Universal](https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-6E56CF)
@@ -18,11 +19,29 @@ rebuilt from scratch with AppKit, ScreenCaptureKit and Core Animation.
 
 [Features](#-features) · [Install](#-install) · [Shortcuts](#%EF%B8%8F-shortcuts) · [Build](#-build-from-source) · [Releases](#-releasing)
 
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-annotate-dark.png">
+  <img src="docs/screenshot-annotate-light.png" alt="SnapMark editing a selection: arrow, text, counters, highlighter, pixelate and the glass toolbar" width="880">
+</picture>
+
 </div>
 
 ---
 
 ## ✨ Features
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-snap-dark.png">
+  <img src="docs/screenshot-snap-light.png" alt="Window snapping with the pixel loupe and size badge" width="880">
+</picture>
+
+<sub>Hover to snap to a window, with a pixel loupe for exact edges.</sub>
+
+</div>
 
 <table>
 <tr>
@@ -74,6 +93,12 @@ rebuilt from scratch with AppKit, ScreenCaptureKit and Core Animation.
 </table>
 
 ## 📦 Install
+
+**With Homebrew:**
+
+```bash
+brew install --cask imposter/tap/snapmark
+```
 
 **From a release:** download the latest `SnapMark-x.y.z.dmg` from [Releases](https://github.com/Imposter/snapmark/releases/latest) and drag **SnapMark** into **Applications**.
 
@@ -215,7 +240,15 @@ Sources/SnapMark/
 ├── Output.swift          clipboard, save, open with, print, OCR
 ├── PinWindow.swift       floating pinned screenshots
 ├── Toast.swift           confirmation HUD
-└── HotKey.swift          Carbon global hotkeys
+├── HotKey.swift          Carbon global hotkeys
+└── DemoRenderer.swift    debug-only renderer for the README screenshots
+```
+
+The README screenshots are rendered offscreen from the real editor views over a made-up desktop, so they
+never contain anything from your screen. To regenerate them:
+
+```bash
+swift build && SNAPMARK_RENDER_DEMO=docs .build/debug/SnapMark
 ```
 
 </details>
@@ -234,6 +267,11 @@ git push origin v1.0.0
 
 `.github/workflows/release.yml` builds a universal app, packages the `.dmg` and `.zip`, attests their build provenance,
 and creates a GitHub Release with auto-generated notes. Tags with a suffix such as `v1.1.0-beta.1` are published as pre-releases.
+
+Stable releases then update the Homebrew cask in
+[`Imposter/homebrew-tap`](https://github.com/Imposter/homebrew-tap) (`.github/workflows/homebrew.yml`).
+This needs a `HOMEBREW_TAP_TOKEN` secret: a fine-grained token with *Contents: Read and write* on the tap repository.
+Run the **Homebrew tap** workflow from the Actions tab to publish an existing release by hand.
 
 <details>
 <summary>Optional: Developer ID signing & notarization</summary>
@@ -255,6 +293,10 @@ and stapled automatically:
 Without them, releases are ad-hoc signed and the notes include first-launch instructions.
 
 </details>
+
+## 📄 License
+
+SnapMark is released under the [MIT License](LICENSE).
 
 ---
 

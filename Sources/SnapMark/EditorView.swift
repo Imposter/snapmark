@@ -1080,3 +1080,32 @@ final class EditorView: NSView, NSTextViewDelegate {
         label.draw(at: CGPoint(x: box.minX + 7, y: box.minY + 2), withAttributes: attrs)
     }
 }
+
+#if DEBUG
+// MARK: - Demo rendering (debug builds only; used to generate README screenshots)
+
+extension EditorView {
+    func configureDemo(selection: CGRect?, annotations: [Annotation], tool: Tool, color: NSColor,
+                       width: CGFloat, mouse: CGPoint?, hover: CGRect?) {
+        self.annotations = annotations
+        self.tool = tool
+        self.color = color
+        self.strokeWidth = width
+        if let mouse {
+            self.mouse = mouse
+            mouseInside = true
+        } else {
+            mouseInside = false
+        }
+        hoverRect = hover
+        setSelection(selection)
+        updateToolbar()
+        showToolbar()
+    }
+
+    /// The area left undimmed (selection, or the hovered window).
+    var demoHole: CGRect? { selection ?? hoverRect }
+    var demoToolbar: ToolbarView? { toolbar.isHidden ? nil : toolbar }
+    func demoDrawCanvas() { drawCanvas(bounds) }
+}
+#endif

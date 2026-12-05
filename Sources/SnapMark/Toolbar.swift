@@ -287,23 +287,35 @@ final class ToolbarView: NSView {
         }
         style.append(fillButton)
 
-        mainBar = Self.makeBar(main)
-        styleBar = Self.makeBar(style)
+        (mainBar, mainContent) = Self.makeBar(main)
+        (styleBar, styleContent) = Self.makeBar(style)
         addSubview(mainBar)
         addSubview(styleBar)
         relayout()
     }
     required init?(coder: NSCoder) { fatalError() }
 
-    private static func makeBar(_ items: [NSView]) -> NSView {
+    private var mainContent: NSView!
+    private var styleContent: NSView!
+
+    private static func makeBar(_ items: [NSView]) -> (bar: NSView, content: NSView) {
         let stack = NSStackView(views: items)
         stack.orientation = .horizontal
         stack.spacing = 2
         stack.alignment = .centerY
         stack.edgeInsets = NSEdgeInsets(top: 5, left: 7, bottom: 5, right: 7)
         stack.frame = CGRect(origin: .zero, size: stack.fittingSize)
-        return makeGlassContainer(content: stack, cornerRadius: stack.frame.height / 2)
+        return (makeGlassContainer(content: stack, cornerRadius: stack.frame.height / 2), stack)
     }
+
+    #if DEBUG
+    /// Visible bars (frame in this view's coordinates) and their controls, for offscreen demo rendering.
+    var demoBars: [(frame: CGRect, content: NSView)] {
+        [(mainBar!, mainContent!), (styleBar!, styleContent!)]
+            .filter { !$0.0.isHidden }
+            .map { ($0.0.frame, $0.1) }
+    }
+    #endif
 
     private func relayout() {
         let m = mainBar.frame.size, s = styleBar.frame.size
