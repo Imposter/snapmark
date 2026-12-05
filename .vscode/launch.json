@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:snapmark}",
+            "name": "Debug SnapMark",
+            "target": "SnapMark",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug SnapMark"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:snapmark}",
+            "name": "Release SnapMark",
+            "target": "SnapMark",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release SnapMark"
+        }
+    ]
+}
