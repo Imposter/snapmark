@@ -37,7 +37,7 @@ jobs:
       HAS_SIGNING: ${{ secrets.MACOS_CERTIFICATE != '' }}
       HAS_NOTARY: ${{ secrets.NOTARY_PASSWORD != '' && secrets.MACOS_CERTIFICATE != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate version
         run: |
@@ -103,7 +103,7 @@ jobs:
       # Free for public repos: a Sigstore-signed provenance record proving each file was built
       # by this workflow from this commit. Verify with `gh attestation verify <file> --repo <owner>/<repo>`.
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest@v4   # generates SLSA build provenance by default
         with:
           subject-path: |
             dist/*.dmg
