@@ -103,7 +103,7 @@ jobs:
       # Free for public repos: a Sigstore-signed provenance record proving each file was built
       # by this workflow from this commit. Verify with `gh attestation verify <file> --repo <owner>/<repo>`.
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             dist/*.dmg
