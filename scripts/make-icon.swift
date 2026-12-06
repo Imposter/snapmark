@@ -61,24 +61,33 @@ func render(_ px: Int) -> Data {
     }
     ctx.strokePath()
 
-    // Markup stroke: a swoosh with an arrow head, in warm yellow
+    // Markup arrow: a straight, tapered shaft and a broad, sharp head (like the editor's arrow tool),
+    // in warm yellow. Drawn as one filled polygon so the head reads clearly at every size.
     ctx.saveGState()
     ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.006), blur: s * 0.015, color: NSColor.black.withAlphaComponent(0.3).cgColor)
-    let yellow = NSColor(srgbRed: 1, green: 0.84, blue: 0.2, alpha: 1).cgColor
-    ctx.setStrokeColor(yellow)
-    ctx.setLineWidth(s * 0.05)
-    let a = CGPoint(x: f.minX + f.width * 0.18, y: f.minY + f.height * 0.28)
-    let b = CGPoint(x: f.maxX - f.width * 0.22, y: f.maxY - f.height * 0.25)
-    ctx.move(to: a)
-    ctx.addQuadCurve(to: b, control: CGPoint(x: f.midX + f.width * 0.15, y: f.minY + f.height * 0.15))
-    ctx.strokePath()
-    let head = s * 0.11
-    let dir = atan2(b.y - (f.minY + f.height * 0.15), b.x - (f.midX + f.width * 0.15))
-    ctx.setFillColor(yellow)
-    ctx.move(to: CGPoint(x: b.x + cos(dir) * head * 0.45, y: b.y + sin(dir) * head * 0.45))
-    ctx.addLine(to: CGPoint(x: b.x + cos(dir + 2.5) * head * 0.6, y: b.y + sin(dir + 2.5) * head * 0.6))
-    ctx.addLine(to: CGPoint(x: b.x + cos(dir - 2.5) * head * 0.6, y: b.y + sin(dir - 2.5) * head * 0.6))
-    ctx.closePath()
+    let tail = CGPoint(x: f.minX + f.width * 0.2, y: f.minY + f.height * 0.2)
+    let tip = CGPoint(x: f.maxX - f.width * 0.17, y: f.maxY - f.height * 0.17)
+    let len = hypot(tip.x - tail.x, tip.y - tail.y)
+    let u = CGPoint(x: (tip.x - tail.x) / len, y: (tip.y - tail.y) / len)   // along the arrow
+    let n = CGPoint(x: -u.y, y: u.x)                                        // perpendicular
+    func pt(_ along: CGFloat, _ side: CGFloat) -> CGPoint {
+        CGPoint(x: tail.x + u.x * along * len + n.x * side * len, y: tail.y + u.y * along * len + n.y * side * len)
+    }
+    let headBase: CGFloat = 0.6    // where the head starts, as a fraction of the length
+    let headHalf: CGFloat = 0.2    // half the head's width
+    let shaftEnd: CGFloat = 0.065  // half the shaft's width where it meets the head
+    let shaftTail: CGFloat = 0.03  // half the shaft's width at the tail
+    let arrow = CGMutablePath()
+    arrow.move(to: pt(1, 0))
+    arrow.addLine(to: pt(headBase - 0.04, headHalf))
+    arrow.addLine(to: pt(headBase, shaftEnd))
+    arrow.addLine(to: pt(0, shaftTail))
+    arrow.addArc(center: tail, radius: shaftTail * len, startAngle: atan2(n.y, n.x), endAngle: atan2(-n.y, -n.x), clockwise: false)
+    arrow.addLine(to: pt(headBase, -shaftEnd))
+    arrow.addLine(to: pt(headBase - 0.04, -headHalf))
+    arrow.closeSubpath()
+    ctx.addPath(arrow)
+    ctx.setFillColor(NSColor(srgbRed: 1, green: 0.84, blue: 0.2, alpha: 1).cgColor)
     ctx.fillPath()
     ctx.restoreGState()
 
