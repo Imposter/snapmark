@@ -103,7 +103,9 @@ brew install --cask imposter/tap/snapmark
 **From a release:** download the latest `SnapMark-x.y.z.dmg` from [Releases](https://github.com/Imposter/snapmark/releases/latest) and drag **SnapMark** into **Applications**.
 
 > [!NOTE]
-> Builds that aren't notarized need a one-time right-click → **Open** → **Open** on first launch.
+> Releases aren't notarized yet, so the first launch shows *"Apple could not verify SnapMark"*. Click **Done**, then
+> open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to SnapMark. You only
+> need to do this once. Or, from a terminal: `xattr -dr com.apple.quarantine /Applications/SnapMark.app`
 
 Every release file carries a signed [build-provenance attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations),
 so you can check it was built by this repository's workflow:

@@ -37,8 +37,11 @@ cask "snapmark" do
   ]
 
   caveats <<~EOS
-    SnapMark is not notarized yet. If macOS says it can't be opened,
-    right-click SnapMark in Applications and choose Open, once.
+    SnapMark isn't notarized yet, so the first launch shows
+    "Apple could not verify SnapMark". To open it, once:
+      1. Click Done in that dialog.
+      2. Open System Settings → Privacy & Security, scroll down and
+         click Open Anyway next to SnapMark, then confirm.
 
     Then allow it under System Settings → Privacy & Security →
     Screen & System Audio Recording, and press ⇧⌘2 to capture.

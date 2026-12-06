@@ -4,7 +4,7 @@ name: Release
 # with a universal .dmg and .zip.
 #
 # Optional repository secrets — when present the app is Developer ID signed and notarized;
-# otherwise it ships ad-hoc signed (users right-click → Open on first launch):
+# otherwise it ships ad-hoc signed (users click Open Anyway in Privacy & Security on first launch):
 #   MACOS_CERTIFICATE           base64 of a Developer ID Application .p12
 #   MACOS_CERTIFICATE_PASSWORD  password for that .p12
 #   MACOS_SIGNING_IDENTITY      e.g. "Developer ID Application: Jane Doe (TEAMID)"
@@ -118,7 +118,7 @@ jobs:
             echo
             echo "1. Download **SnapMark-${VERSION#v}.dmg** and drag SnapMark to Applications."
             if [ "$HAS_NOTARY" != "true" ]; then
-              echo "2. This build isn't notarized: on first launch, right-click SnapMark → **Open** → **Open**."
+              echo "2. This build isn't notarized, so the first launch shows *\"Apple could not verify SnapMark\"*. Click **Done**, then open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to SnapMark (once)."
               echo "3. Allow Screen Recording when asked (System Settings → Privacy & Security)."
             else
               echo "2. Allow Screen Recording when asked (System Settings → Privacy & Security)."
