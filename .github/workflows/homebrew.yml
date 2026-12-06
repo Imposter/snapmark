@@ -8,7 +8,7 @@ name: Homebrew tap
 #
 # One-time setup:
 #   1. Create a public repository named "homebrew-tap" under the same owner
-#      (initialise it with a README so it has a default branch).
+#      (it can be empty; the first run creates the main branch).
 #   2. Create a fine-grained personal access token limited to that repository with
 #      "Contents: Read and write", and add it to this repository as the secret
 #      HOMEBREW_TAP_TOKEN. Without it, this workflow skips with a notice.
@@ -48,13 +48,18 @@ jobs:
       - uses: actions/checkout@v7
         if: env.HAS_TOKEN == 'true'
 
+      # Cloned with git rather than actions/checkout so a brand-new, empty tap repository works too.
       - name: Check out tap
         if: env.HAS_TOKEN == 'true'
-        uses: actions/checkout@v7
-        with:
-          repository: ${{ env.TAP_REPO }}
-          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-          path: tap
+        env:
+          TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          git clone "https://x-access-token:${TOKEN}@github.com/${TAP_REPO}.git" tap
+          cd tap
+          if ! git rev-parse --verify -q HEAD >/dev/null; then
+            echo "Tap repository is empty; starting it on main"
+            git checkout -b main
+          fi
 
       - name: Render cask
         if: env.HAS_TOKEN == 'true'
@@ -78,11 +83,16 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -f README.md ]; then
+            printf '# %s\n\nHomebrew tap.\n\n```bash\nbrew install --cask %s/tap/snapmark\n```\n' \
+              "$TAP_REPO" "${GITHUB_REPOSITORY_OWNER,,}" > README.md
+            git add README.md
+          fi
           git add Casks/snapmark.rb
           if git diff --cached --quiet; then
             echo "Cask already up to date for $V"
           else
             git commit -m "snapmark $V"
-            git push
+            git push origin HEAD
             echo "::notice::Published snapmark $V to $TAP_REPO"
           fi
